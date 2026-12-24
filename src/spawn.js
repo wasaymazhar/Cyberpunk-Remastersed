@@ -20,18 +20,25 @@ export class SpawnSystem {
     const speedBase = 4 + (waveNumber * 0.5);
     
     // Find valid spawn position (not too close to player)
-    let attempts = 0;
     let position = null;
-    
-    do {
-      position = {
-        x: (rnd() * (maxX - minX)) + minX,
-        z: (rnd() * (maxZ - minZ)) + minZ,
-      };
-      attempts++;
-    } while (
-      this._tooCloseToPlayer(position) && attempts < 30
-    );
+
+    const openingFormation = [
+      { x: -4, z: -20 },
+      { x: 0, z: -24 },
+      { x: 4, z: -20 },
+    ];
+    if (waveNumber === 1 && this.activeEnemies.size < openingFormation.length) {
+      position = openingFormation[this.activeEnemies.size];
+    } else {
+      let attempts = 0;
+      do {
+        position = {
+          x: (rnd() * (maxX - minX)) + minX,
+          z: (rnd() * (maxZ - minZ)) + minZ,
+        };
+        attempts++;
+      } while (this._tooCloseToPlayer(position) && attempts < 30);
+    }
     
     if (!position) return null;
     

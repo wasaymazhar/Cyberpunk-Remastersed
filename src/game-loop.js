@@ -31,7 +31,10 @@ function init(canvas, options = {}) {
   
   // Initialize systems
   physicsSys = new PhysicsSystem(gameWorld, options.solids || []);
-  renderingSys = new RenderingSystem(gameWorld, canvas, options.rendering || {});
+  renderingSys = new RenderingSystem(gameWorld, canvas, {
+    ...(options.rendering || {}),
+    mode: options.mode,
+  });
   spawnSys = new SpawnSystem(gameWorld, options.arenaBounds || { minX: -30, maxX: 30, minZ: -30, maxZ: 30 });
   weaponSys = new WeaponSystem(gameWorld);
   inputSys = new InputSystem();
@@ -64,6 +67,7 @@ function init(canvas, options = {}) {
     });
   } else {
     spawnSys.spawnWave(['basic', 'runner', 'tank'], 1);
+    updateArenaHud(player);
   }
   
   // Start game loop
@@ -94,6 +98,15 @@ function runGameLoop() {
 }
 
 // Update all game logic
+function updateArenaHud(player) {
+  const health = player.get('Health');
+  const healthPercent = Math.max(0, Math.min(100, health.current / health.max * 100));
+  document.getElementById('top').textContent = `WAVE 1 | ${spawnSys.activeEnemies.size} HOSTILES`;
+  document.getElementById('hp').firstElementChild.textContent = `HEALTH ${Math.ceil(health.current)}`;
+  document.getElementById('bar').firstElementChild.style.width = `${healthPercent}%`;
+  document.getElementById('am').textContent = 'READY';
+}
+
 function updateGameLogic(dt) {
   if (blackoutSys) {
     blackoutSys.update(dt);
@@ -136,13 +149,14 @@ function updateGameLogic(dt) {
   // Update spawning system
   if (spawnSys) {
     spawnSys.cleanupDead();
+    updateArenaHud(player);
   }
   
   // Update weapons
   if (weaponSys && weaponSys.fireCooldown > 0) {
     weaponSys.fireCooldown -= dt;
   }
-  
+
   // Network delta compression would happen here for multiplayer
 }
 

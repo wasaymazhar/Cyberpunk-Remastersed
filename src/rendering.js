@@ -5,6 +5,8 @@ export class RenderingSystem {
   constructor(world, canvas, options = {}) {
     this.world = world;
     this.canvas = canvas;
+    this.mode = options.mode || 'arena';
+    this.entityMeshes = new Map();
     
     // Three.js setup
     this.renderer = new THREE.WebGLRenderer({
@@ -28,6 +30,9 @@ export class RenderingSystem {
     
     // Lighting
     this._setupLighting();
+    if (this.mode !== 'blackout') {
+      this._buildArena();
+    }
     
     // Performance settings
     this.renderer.setAnimationLoop(this._render.bind(this));
@@ -56,12 +61,79 @@ export class RenderingSystem {
     const ambLight = new THREE.AmbientLight(0x404040, 0.5);
     this.scene.add(ambLight);
   }
+
+  _buildArena() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 80),
+      new THREE.MeshStandardMaterial({
+        color: 0x111324,
+        metalness: 0.35,
+        roughness: 0.78,
+      }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.55;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    const grid = new THREE.GridHelper(64, 32, 0x3ce8ff, 0x263855);
+    grid.position.y = -0.53;
+    this.scene.add(grid);
+
+    const wallMaterial = new THREE.MeshStandardMaterial({
+      color: 0x171329,
+      metalness: 0.55,
+      roughness: 0.5,
+      emissive: 0x100820,
+    });
+    const addWall = (width, height, depth, x, y, z) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), wallMaterial);
+      wall.position.set(x, y, z);
+      wall.receiveShadow = true;
+      this.scene.add(wall);
+    };
+
+    addWall(64, 6, 0.6, 0, 2.5, -32);
+    addWall(64, 6, 0.6, 0, 2.5, 32);
+    addWall(0.6, 6, 64, -32, 2.5, 0);
+    addWall(0.6, 6, 64, 32, 2.5, 0);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.5, 0.07, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x3ce8ff }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = -0.43;
+    this.scene.add(ring);
+
+    for (let i = 0; i <= 8; i++) {
+      const offset = -28 + i * 7;
+      const color = i % 2 === 0 ? 0x3ce8ff : 0xff2e88;
+      const pillarMaterial = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.65,
+        metalness: 0.3,
+      });
+      for (const [x, z] of [[offset, -30.8], [offset, 30.8], [-30.8, offset], [30.8, offset]]) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.8, 0.24), pillarMaterial);
+        pillar.position.set(x, 1.35, z);
+        this.scene.add(pillar);
+      }
+    }
+  }
   
   // Create a entity mesh from component data
   createMesh(entity, options = {}) {
     const geometry = options.geometry || new THREE.BoxGeometry(1, 1, 1);
     const color = options.color || entity.get('MaterialColor') || 0xffffff;
-    const material = new THREE.MeshStandardMaterial({ color });
+    const material = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.25,
+      metalness: 0.45,
+      roughness: 0.4,
+    });
     
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
@@ -70,6 +142,47 @@ export class RenderingSystem {
     
     this.scene.add(mesh);
     return mesh;
+  }
+
+  _syncEntityMeshes() {
+    const activeIds = new Set();
+    const playerPosition = this.world.getEntity(1)?.get('Position');
+    const enemyColors = {
+      basic: 0xff2e88,
+      runner: 0x3ce8ff,
+      tank: 0xfcee0a,
+    };
+
+    for (const entity of this.world.entities.values()) {
+      const type = entity.get('Type');
+      const position = entity.get('Position');
+      if (!enemyColors[type] || !position || entity.get('IsDead')) continue;
+
+      activeIds.add(entity.id);
+      let mesh = this.entityMeshes.get(entity.id);
+      if (!mesh) {
+        const size = entity.get('Size') || { x: 1, y: 1, z: 1 };
+        mesh = this.createMesh(entity, {
+          geometry: new THREE.BoxGeometry(size.x, size.y, size.z),
+          color: enemyColors[type],
+        });
+        this.entityMeshes.set(entity.id, mesh);
+      }
+
+      const size = entity.get('Size') || { x: 1, y: 1, z: 1 };
+      mesh.position.set(position.x, (position.y || 0) + size.y / 2, position.z);
+      if (playerPosition) {
+        mesh.rotation.y = Math.atan2(playerPosition.x - position.x, playerPosition.z - position.z);
+      }
+    }
+
+    for (const [id, mesh] of this.entityMeshes) {
+      if (activeIds.has(id)) continue;
+      this.scene.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      this.entityMeshes.delete(id);
+    }
   }
   
   // Update entity position from ECS
@@ -96,6 +209,9 @@ export class RenderingSystem {
   }
   
   _render() {
+    if (this.mode !== 'blackout') {
+      this._syncEntityMeshes();
+    }
     // Update camera controls if needed
     this.renderer.render(this.scene, this.camera);
   }
