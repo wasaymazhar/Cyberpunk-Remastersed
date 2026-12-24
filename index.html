@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neon Breach</title>
-<meta name="claude:search" content="A first-person shooter played in the browser. You fight waves of robots in a neon sci-fi arena with mouse and keyboard, reload, and chase a high score. It has glowing visuals and animated weapons, and is built to run on modest computers.">
+<title>CyberPunk-Remastered</title>
+<meta name="claude:search" content="CyberPunk-Remastered: A fast-paced first-person shooter played in the browser. Fight waves of robots in a neon cyberpunk arena with mouse and keyboard, upgrade weapons in the armory, and survive the onslaught. Features glowing visuals, LAN multiplayer, and optimized performance.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#070a1a;color:#e8f6ff;font-family:'Chakra Petch',sans-serif;user-select:none}
@@ -18,15 +18,29 @@ canvas{display:block}
 #x{left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:2px;box-shadow:0 -10px #fff,0 10px #fff,-10px 0 #fff,10px 0 #fff}
 #x.hit{background:#ff3b6b;transform:rotate(45deg) scale(1.3)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px #ff1446;opacity:0}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;background:#070a1acc;text-align:center;padding:20px}
-h1{font-size:clamp(44px,10vw,96px);margin:0;color:#3ce8ff;text-shadow:0 0 24px #3ce8ff,4px 4px #ff2e88}
-button{font:700 22px 'Chakra Petch',sans-serif;margin:8px;padding:12px 34px;background:#ff2e88;color:#fff;border:0;cursor:pointer}
-#q{background:#24305e;font-size:16px}
-select{font:700 18px 'Chakra Petch',sans-serif;padding:8px;background:#24305e;color:#fff;border:2px solid #3ce8ff}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,rgba(16,12,34,0.85) 0%,rgba(5,3,12,0.95) 100%);backdrop-filter:blur(8px);padding:20px;box-sizing:border-box}
+.cyber-card{background:rgba(14,18,38,0.75);border:1px solid rgba(60,232,255,0.3);box-shadow:0 0 20px rgba(60,232,255,0.15),inset 0 0 15px rgba(60,232,255,0.05);clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,15px 100%,0 calc(100% - 15px));padding:24px;width:min(850px,92vw);display:flex;flex-direction:column;gap:18px}
+.lobby-header{text-align:center;border-bottom:2px solid rgba(252,238,10,0.3);padding-bottom:10px}
+.lobby-header h1{font-size:clamp(30px,5vw,56px);margin:0;letter-spacing:2px;color:#fcee0a!important;text-shadow:3px 0 #ff2bd6,-3px 0 #19f0ff!important;text-transform:uppercase}
+.lobby-header p{margin:4px 0 0;color:#3ce8ff;font-size:15px;letter-spacing:1px;text-shadow:0 0 8px rgba(60,232,255,0.5)}
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.panel-box{background:rgba(8,10,24,0.8);border:1px solid rgba(255,46,136,0.3);padding:14px;border-radius:4px}
+.panel-box h3{margin:0 0 10px 0;font-size:13px;color:#ff2e88;text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:6px}
+.panel-box h3::before{content:'';display:inline-block;width:6px;height:6px;background:#ff2e88;box-shadow:0 0 6px #ff2e88}
+.setting-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:#e8f6ff}
+.setting-row select,.setting-row input[type="range"]{background:#141a36;color:#3ce8ff;border:1px solid #3ce8ff;padding:4px 8px;font-family:inherit;font-weight:700;outline:none}
+.setting-row input[type="range"]{accent-color:#fcee0a;cursor:pointer;width:110px}
+.key-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px}
+.key-item{background:rgba(255,255,255,0.04);padding:4px 8px;border-left:2px solid #3ce8ff;display:flex;justify-content:space-between;color:#aab4c8}
+.key-badge{color:#fcee0a;font-weight:bold}
+.btn-group{display:flex;justify-content:center;gap:16px;margin-top:6px}
+.cyber-btn{font:700 20px 'Chakra Petch',sans-serif;padding:10px 32px;background:#fcee0a;color:#12081f;border:none;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:all .2s ease;box-shadow:0 0 15px rgba(252,238,10,0.4)}
+.cyber-btn:hover{background:#3ce8ff;color:#000;box-shadow:0 0 20px rgba(60,232,255,0.8);transform:translateY(-2px)}
+.cyber-btn-secondary{background:#24305e;color:#e8f6ff;box-shadow:none;border:1px solid #3ce8ff;font-size:16px}
+.cyber-btn-secondary:hover{background:#ff2e88;color:#fff;box-shadow:0 0 15px rgba(255,46,136,0.6)}
 @keyframes zap{50%{opacity:.45;transform:translate(1px,-1px)}}
 .h{color:#fcee0a;text-shadow:2px 0 #ff2bd6,-2px 0 #19f0ff}
 #hp,#am{background:#0a0614cc;border-left:4px solid #fcee0a;padding:6px 14px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
-h1{color:#fcee0a!important;text-shadow:4px 0 #ff2bd6,-4px 0 #19f0ff!important}button{background:#fcee0a;color:#12081f}
 </style>
 </head>
 <body>
@@ -45,16 +59,82 @@ h1{color:#fcee0a!important;text-shadow:4px 0 #ff2bd6,-4px 0 #19f0ff!important}bu
 <div id="scope" style="display:none;position:fixed;inset:0;pointer-events:none;background:linear-gradient(#000,#000) center/100% 2px no-repeat,linear-gradient(#000,#000) center/2px 100% no-repeat,radial-gradient(circle at center,transparent 36vmin,#000 36.5vmin)"></div>
 <div id="dot" style="display:none;position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:4px;background:#ff1a1a;box-shadow:0 0 8px 3px #ff1a1a;pointer-events:none"></div>
 <div id="shop" style="display:none;position:fixed;inset:0;z-index:4;overflow:auto;background:#0a0614ee;text-align:center;padding:16px"><h2 id="sh" style="color:#fcee0a;margin:6px"></h2><div id="items" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:auto"></div></div>
+
 <div id="menu" style="z-index:6">
-<h1>Cyberpunk Remastered</h1>
-<p id="msg">Robots are storming the arena. Hold the line.</p>
-<p>WASD move, mouse aim, click to shoot, R reload, 1-9 or scroll to switch weapons, hold right-click to aim, E or middle-click to grapple, Shift sprint, C slide, Q dash, F finish a flashing enemy, Space jump, Esc pause.<br>Needs a keyboard and mouse.</p>
-<label>Difficulty <select id="df"><option value="0">God</option><option value="1">Baby</option><option value="2">Easy</option><option value="3" selected>Shooter</option><option value="4">Veteran</option><option value="5">Hell</option></select></label>
-<label>Map <select id="mp"><option value="0">Neon arena</option><option value="1">Foundry towers</option><option value="2">Parkour: Sky steps</option><option value="3">Parkour: Canyon run</option><option value="4">CAMPAIGN: The Descent</option></select></label>
-<button id="go">Play</button><button id="q">Graphics: high</button>
-<div><label><input id="sc" type="checkbox" checked> Scope / red dot (T)</label> <label>Music <input id="mu" type="range" min="0" max="1" step="0.1" value="0.5"></label></div>
-<div><label>Mouse speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label> <label>Volume <input id="vol" type="range" min="0" max="1.5" step="0.1" value="1"></label></div>
+  <div class="cyber-card">
+    <div class="lobby-header">
+      <h1>CyberPunk-Remastered</h1>
+      <p id="msg">Robots are storming the arena. Hold the line.</p>
+    </div>
+
+    <div class="lobby-grid">
+      <div class="panel-box">
+        <h3>Match Config</h3>
+        <div class="setting-row">
+          <label for="df">Difficulty</label>
+          <select id="df">
+            <option value="0">God</option>
+            <option value="1">Baby</option>
+            <option value="2">Easy</option>
+            <option value="3" selected>Shooter</option>
+            <option value="4">Veteran</option>
+            <option value="5">Hell</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="mp">Map Sector</label>
+          <select id="mp">
+            <option value="0">Neon Arena</option>
+            <option value="1">Foundry Towers</option>
+            <option value="2">Parkour: Sky Steps</option>
+            <option value="3">Parkour: Canyon Run</option>
+            <option value="4">CAMPAIGN: The Descent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Controls & Audio</h3>
+        <div class="setting-row">
+          <label for="sens">Sensitivity</label>
+          <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="vol">SFX Volume</label>
+          <input id="vol" type="range" min="0" max="1.5" step="0.1" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="mu">Music Volume</label>
+          <input id="mu" type="range" min="0" max="1" step="0.1" value="0.5">
+        </div>
+        <div class="setting-row">
+          <label for="sc">Aim Scope / Red Dot (T)</label>
+          <input id="sc" type="checkbox" checked>
+        </div>
+      </div>
+
+      <div class="panel-box" style="grid-column: 1 / -1;">
+        <h3>Combat Protocol (Keybindings)</h3>
+        <div class="key-grid">
+          <div class="key-item"><span>Movement</span> <span class="key-badge">WASD</span></div>
+          <div class="key-item"><span>Fire / Aim</span> <span class="key-badge">LMB / RMB</span></div>
+          <div class="key-item"><span>Sprint / Jump</span> <span class="key-badge">Shift / Space</span></div>
+          <div class="key-item"><span>Slide / Dash</span> <span class="key-badge">C / Q</span></div>
+          <div class="key-item"><span>Grapple Hook</span> <span class="key-badge">E / MMB</span></div>
+          <div class="key-item"><span>Finish Staggered</span> <span class="key-badge">F</span></div>
+          <div class="key-item"><span>Reload / Switch</span> <span class="key-badge">R / 1-9 / Scroll</span></div>
+          <div class="key-item"><span>Pause Menu</span> <span class="key-badge">Esc</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button id="go" class="cyber-btn">ENTER ARENA</button>
+      <button id="q" class="cyber-btn cyber-btn-secondary">Graphics: high</button>
+    </div>
+  </div>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a);
@@ -240,8 +320,19 @@ function beep(f,end,t,v,type='sawtooth'){if(!ac)return;const o=ac.createOscillat
 const puffs=[],holes=[],holeGeo=new T.CircleGeometry(.07,8),holeMat=new T.MeshBasicMaterial({color:0x111111,polygonOffset:true,polygonOffsetFactor:-2});
 function puff(at,s){if(puffs.length>40)return;const m=glow(scene,0x999999,s,at.x,at.y,at.z);m.material.blending=T.NormalBlending;puffs.push({m,t:1})}
 // particles and tracers
-const fx=[];
-function spark(pos,c,n,s=.08){const mat=lit(c);for(let i=0;i<n&&fx.length<220;i++){const m=box(scene,mat,s,s,s,pos.x,pos.y,pos.z);fx.push({m,v:new T.Vector3(R(-5,5),R(-1,7),R(-5,5)),t:R(.3,.8)})}}
+const fx=[],fxPool=[];
+function getSpark(c){
+  let m;
+  if(fxPool.length){
+    m=fxPool.pop();
+    m.material.color.setHex(c);
+  }else{
+    m=new T.Mesh(BG,lit(c));
+  }
+  scene.add(m);
+  return m;
+}
+function spark(pos,c,n,s=.08){for(let i=0;i<n&&fx.length<250;i++){const m=getSpark(c);m.scale.set(s,s,s);m.position.copy(pos);fx.push({m,v:new T.Vector3(R(-5,5),R(-1,7),R(-5,5)),t:R(.3,.8),spark:1})}}
 function tracer(a,b,c){const l=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:c}));scene.add(l);fx.push({m:l,t:.06,line:1})}
 
 let foes=[],hp,ammo,score,wave,reload,cool,px,pz,py,vy,yaw,pitch,playing=false,started=false,over=false,fire=false,recoil=0,bob=0,hurt=0,hitT=0,shake=0,swx=0,swy=0,banner=0;
@@ -477,7 +568,12 @@ requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
 if(playing){update(dt);
 for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.t-=dt;
 if(!q.line){q.v.y-=15*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*9;if(q.m.position.y<.05){q.m.position.y=.05;q.v.multiplyScalar(.6);q.v.y*=-1}}
-if(q.t<=0){scene.remove(q.m);if(q.line){q.m.geometry.dispose();q.m.material.dispose()}fx.splice(i,1)}}
+if(q.t<=0){
+  scene.remove(q.m);
+  if(q.line){q.m.geometry.dispose();q.m.material.dispose()}
+  if(q.recycle)fxPool.push(q.m);
+  fx.splice(i,1)
+}
 for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.t-=dt*1.6;q.m.position.y+=dt*.6;q.m.scale.multiplyScalar(1+dt*1.8);q.m.material.opacity=Math.max(0,q.t*.5);if(q.t<=0){scene.remove(q.m);q.m.material.dispose();puffs.splice(i,1)}}
 swing=Math.max(0,swing-dt*4.5);recoil*=Math.exp(-14*dt);shake*=Math.exp(-8*dt);swx*=Math.exp(-9*dt);swy*=Math.exp(-9*dt);hurt-=dt*2;hitT-=dt;banner-=dt}
 if(started){eye+=((slideT>0?.85:1.7)-eye)*Math.min(1,dt*14);cam.position.set(px,eye+py+(slideT>0?0:Math.sin(bob*2)*.035),pz);cam.rotation.set(pitch+recoil*.02+R(-.01,.01)*shake,yaw+R(-.01,.01)*shake,slideT>0?.09:0)}
