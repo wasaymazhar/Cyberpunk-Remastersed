@@ -65,4 +65,3 @@ http.createServer(async (req,res)=>{
   for(const list of Object.values(os.networkInterfaces()))for(const n of list)
     if(n.family==='IPv4'&&!n.internal)console.log('Friends on your network: http://'+n.address+':8080');
 });
-",
